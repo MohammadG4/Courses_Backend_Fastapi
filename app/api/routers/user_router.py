@@ -1,18 +1,18 @@
 from fastapi import APIRouter, Depends, status
+from typing import List, Union
+
 from app.domain.courses.schemas import CourseResponse
-from app.domain.users.schemas import AdminProfileResponse, UserCreate, UserResponse, StudentProfileResponse, InstructorProfileResponse, UserUpdate
+from app.domain.users.schemas import AdminProfileResponse, UserCreate, StudentProfileResponse, InstructorProfileResponse, UserProfileBase, UserUpdate
 from app.services.course_service import CourseService
 from app.services.user_service import UserService
 from app.api.dependencies import get_course_service, get_user_service
-from typing import List, Union
-
 
 router = APIRouter(
     prefix="/api/users",
     tags=["Users"]
 )
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=UserProfileBase, status_code=status.HTTP_201_CREATED)
 def register_user(
     user_data: UserCreate, 
     # FastAPI automatically builds the service using the dependencies we defined!
