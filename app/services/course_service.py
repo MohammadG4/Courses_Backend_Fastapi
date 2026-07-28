@@ -56,3 +56,74 @@ class CourseService:
 
         # 3. If safe, create the lesson
         return self.repository.create_lesson(lesson_data, module_id)
+
+    def publish_course(self, course_id: int, subdomain: str, user_id: int):
+        self.verify_course_ownership(course_id, subdomain, user_id)
+        return self.repository.publish_course(course_id)
+
+    def update_course(self, course_id: int, course_data: CourseCreate, subdomain: str, user_id: int):
+        self.verify_course_ownership(course_id, subdomain, user_id)
+        return self.repository.update_course(course_id, course_data)
+
+    def delete_course(self, course_id: int, subdomain: str, user_id: int):
+        self.verify_course_ownership(course_id, subdomain, user_id)
+        return self.repository.delete_course(course_id)
+
+    def update_module(self, module_id: int, module_data: ModuleCreate, subdomain: str, user_id: int):
+        module = self.repository.get_module_by_id(module_id)
+        if not module:
+            raise HTTPException(status_code=404, detail="Module not found")
+        self.verify_course_ownership(module.course_id, subdomain, user_id)
+        return self.repository.update_module(module_id, module_data)
+
+    def delete_module(self, module_id: int, subdomain: str, user_id: int):
+        module = self.repository.get_module_by_id(module_id)
+        if not module:
+            raise HTTPException(status_code=404, detail="Module not found")
+        self.verify_course_ownership(module.course_id, subdomain, user_id)
+        return self.repository.delete_module(module_id)
+
+    def update_lesson(self, lesson_id: int, lesson_data: LessonCreate, subdomain: str, user_id: int):
+        lesson = self.repository.get_lesson_by_id(lesson_id)
+        if not lesson:
+            raise HTTPException(status_code=404, detail="Lesson not found")
+        module = self.repository.get_module_by_id(lesson.module_id)
+        if not module:
+            raise HTTPException(status_code=404, detail="Parent module not found")
+        self.verify_course_ownership(module.course_id, subdomain, user_id)
+        return self.repository.update_lesson(lesson_id, lesson_data)
+
+    def delete_lesson(self, lesson_id: int, subdomain: str, user_id: int):
+        lesson = self.repository.get_lesson_by_id(lesson_id)
+        if not lesson:
+            raise HTTPException(status_code=404, detail="Lesson not found")
+        module = self.repository.get_module_by_id(lesson.module_id)
+        if not module:
+            raise HTTPException(status_code=404, detail="Parent module not found")
+        self.verify_course_ownership(module.course_id, subdomain, user_id)
+        return self.repository.delete_lesson(lesson_id)
+
+    def toggle_publish_course(self, course_id: int, subdomain: str, user_id: int):
+        self.verify_course_ownership(course_id, subdomain, user_id)
+        return self.repository.toggle_publish_course(course_id)
+
+    def get_course_details(self, course_id: int):
+        course = self.repository.get_course_by_id(course_id)
+        if not course:
+            raise HTTPException(status_code=404, detail="Course not found")
+
+        # Proactively check and generate 'Course Overview' module for existing courses
+        has_overview = any(m.title == "Course Overview" for m in course.modules)
+        if not has_overview:
+            from app.domain.courses.models import Module
+            db_module = Module(
+                course_id=course.id,
+                title="Course Overview",
+                description=course.description or "Welcome to the course! Here is a summary of what you will learn.",
+                order=1
+            )
+            self.repository.db.add(db_module)
+            self.repository.db.commit()
+            self.repository.db.refresh(course)
+
+        return course

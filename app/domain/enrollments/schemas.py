@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
 # ==========================================
 # 1. DATA COMING IN (Requests)
@@ -32,6 +32,8 @@ class EnrollmentResponse(BaseModel):
     course_id: int
     enrolled_at: datetime
     is_completed: bool
+    course_title: Optional[str] = None
+    instructor_subdomain: Optional[str] = None
     
     # Automatically nest the student's lesson progress inside their enrollment data
     lesson_progress: List[LessonProgressResponse] = []

@@ -22,6 +22,18 @@ class CourseRepository:
         self.db.add(db_course)
         self.db.commit()
         self.db.refresh(db_course)
+
+        # Automatically generate obligatory 'Course Overview' module
+        db_module = Module(
+            course_id=db_course.id,
+            title="Course Overview",
+            description=course_data.description or "Welcome to the course! Here is a summary of what you will learn.",
+            order=1
+        )
+        self.db.add(db_module)
+        self.db.commit()
+
+        self.db.refresh(db_course)
         return db_course
 
     # ==========================================
@@ -88,5 +100,85 @@ class CourseRepository:
 
     def get_module_by_id(self, module_id: int):
         return self.db.query(Module).filter(Module.id == module_id).first()
+    
+    def publish_course(self, course_id: int):
+        course = self.db.query(Course).filter(Course.id == course_id).first()
+        if course:
+            course.is_published = True
+            self.db.commit()
+            self.db.refresh(course)
+        return course
+
+    def get_course_by_id(self, course_id: int):
+        return self.db.query(Course).filter(Course.id == course_id).first()
+
+    def get_lesson_by_id(self, lesson_id: int):
+        return self.db.query(Lesson).filter(Lesson.id == lesson_id).first()
+
+    def update_course(self, course_id: int, course_data: CourseCreate):
+        course = self.get_course_by_id(course_id)
+        if course:
+            course.title = course_data.title
+            course.description = course_data.description
+            course.price = course_data.price
+            course.cover_image = course_data.cover_image
+            self.db.commit()
+            self.db.refresh(course)
+        return course
+
+    def delete_course(self, course_id: int):
+        course = self.get_course_by_id(course_id)
+        if course:
+            self.db.delete(course)
+            self.db.commit()
+            return True
+        return False
+
+    def update_module(self, module_id: int, module_data: ModuleCreate):
+        mod = self.get_module_by_id(module_id)
+        if mod:
+            mod.title = module_data.title
+            mod.description = module_data.description
+            mod.order = module_data.order
+            self.db.commit()
+            self.db.refresh(mod)
+        return mod
+
+    def delete_module(self, module_id: int):
+        mod = self.get_module_by_id(module_id)
+        if mod:
+            self.db.delete(mod)
+            self.db.commit()
+            return True
+        return False
+
+    def update_lesson(self, lesson_id: int, lesson_data: LessonCreate):
+        lesson = self.get_lesson_by_id(lesson_id)
+        if lesson:
+            lesson.title = lesson_data.title
+            lesson.description = lesson_data.description
+            lesson.video_url = lesson_data.video_url
+            lesson.file_size_mb = lesson_data.file_size_mb
+            lesson.order = lesson_data.order
+            self.db.commit()
+            self.db.refresh(lesson)
+        return lesson
+
+    def delete_lesson(self, lesson_id: int):
+        lesson = self.get_lesson_by_id(lesson_id)
+        if lesson:
+            self.db.delete(lesson)
+            self.db.commit()
+            return True
+        return False
+
+    def toggle_publish_course(self, course_id: int):
+        course = self.get_course_by_id(course_id)
+        if course:
+            course.is_published = not course.is_published
+            self.db.commit()
+            self.db.refresh(course)
+        return course
+
     
     

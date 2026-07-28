@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional, List
+from datetime import datetime
 
 # ==========================================
 # 1. DATA COMING IN (Requests)
@@ -47,7 +48,8 @@ class CourseResponse(CourseCreate):
     instructor_id: int
     is_published: bool
     modules: List[ModuleResponse] = [] # Nests the modules inside the course
-    created_at: Optional[str] = None # ISO 8601 format
+    created_at: Optional[datetime] = None # datetime format
+    instructor_subdomain: Optional[str] = None
 
     class Config:
         from_attributes = True

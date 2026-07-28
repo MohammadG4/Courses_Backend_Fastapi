@@ -17,7 +17,9 @@ class UserRepository:
             email=user_data.email,
             hashed_password=hashed_password,
             role=user_data.role,
-            subdomain=user_data.subdomain
+            subdomain=user_data.subdomain,
+            logo_url=user_data.logo_url,
+            webname=user_data.webname
         )
         # Save it to the database
         self.db.add(db_user)
@@ -27,6 +29,8 @@ class UserRepository:
     def get_user_by_id(self, user_id: int):
         # The ONLY place we write the SQL query to fetch a user by ID
         return self.db.query(User).filter(User.id == user_id).first()
+    def get_user_by_subdomain(self, subdomain: str):
+        return self.db.query(User).filter(User.subdomain == subdomain).first()
     def update_user(self, user: User):
         # We just commit the changes to the existing SQLAlchemy user object
         self.db.commit()

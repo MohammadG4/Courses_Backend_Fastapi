@@ -1,6 +1,7 @@
 from sqlalchemy import Column, DateTime, Integer, String, Boolean, Float, ForeignKey, Text, func
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.domain.users.models import User
 
 class Course(Base):
     __tablename__ = "courses"
@@ -14,7 +15,12 @@ class Course(Base):
     cover_image = Column(String, nullable=True) # [cite: 1046]
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     # Relationships
+    instructor = relationship("User")
     modules = relationship("Module", back_populates="course", cascade="all, delete-orphan")
+
+    @property
+    def instructor_subdomain(self):
+        return self.instructor.subdomain if self.instructor else None
 
 class Module(Base):
     __tablename__ = "modules"

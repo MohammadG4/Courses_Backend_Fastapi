@@ -61,3 +61,115 @@ def create_lesson_for_module(
         subdomain=current_user.subdomain, # Extracted securely from the database/token
         user_id=current_user.id           # Extracted securely from the database/token
     )
+
+@router.post("/{course_id}/publish", response_model=CourseResponse)
+def publish_course(
+    course_id: int,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    return service.publish_course(
+        course_id=course_id,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+
+@router.put("/{course_id}", response_model=CourseResponse)
+def update_course(
+    course_id: int,
+    course_data: CourseCreate,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    return service.update_course(
+        course_id=course_id,
+        course_data=course_data,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+
+@router.delete("/{course_id}", status_code=status.HTTP_200_OK)
+def delete_course(
+    course_id: int,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    success = service.delete_course(
+        course_id=course_id,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+    return {"success": success}
+
+@router.put("/modules/{module_id}", response_model=ModuleResponse)
+def update_module(
+    module_id: int,
+    module_data: ModuleCreate,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    return service.update_module(
+        module_id=module_id,
+        module_data=module_data,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+
+@router.delete("/modules/{module_id}", status_code=status.HTTP_200_OK)
+def delete_module(
+    module_id: int,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    success = service.delete_module(
+        module_id=module_id,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+    return {"success": success}
+
+@router.put("/lessons/{lesson_id}", response_model=LessonResponse)
+def update_lesson(
+    lesson_id: int,
+    lesson_data: LessonCreate,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    return service.update_lesson(
+        lesson_id=lesson_id,
+        lesson_data=lesson_data,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+
+@router.delete("/lessons/{lesson_id}", status_code=status.HTTP_200_OK)
+def delete_lesson(
+    lesson_id: int,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    success = service.delete_lesson(
+        lesson_id=lesson_id,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+    return {"success": success}
+
+@router.post("/{course_id}/toggle-publish", response_model=CourseResponse)
+def toggle_publish_course(
+    course_id: int,
+    service: CourseService = Depends(get_course_service),
+    current_user: User = Depends(get_current_instructor)
+):
+    return service.toggle_publish_course(
+        course_id=course_id,
+        subdomain=current_user.subdomain,
+        user_id=current_user.id
+    )
+
+@router.get("/detail/{course_id}", response_model=CourseResponse)
+def get_course_details(
+    course_id: int,
+    service: CourseService = Depends(get_course_service)
+):
+    return service.get_course_details(course_id)

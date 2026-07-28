@@ -16,3 +16,5 @@ class User(Base):
     subdomain = Column(String, unique=True, index=True, nullable=True) # Tenant identifier
     payout_method = Column(String, nullable=True) # PAYPAL, INSTAPAY, etc.
     payout_details = Column(String, nullable=True) # <-- NEW: Add this line
+    logo_url = Column(String, nullable=True) # Custom storefront logo image
+    webname = Column(String, nullable=True) # Custom storefront dynamic website title
